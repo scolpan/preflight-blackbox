@@ -30,7 +30,7 @@ what happened; it does not judge what should have happened.
 ## Install
 
 ```
-git clone https://github.com/<you>/preflight-receipts
+git clone https://github.com/scolpan/preflight-blackbox
 python3 receipts.py --help
 ```
 
