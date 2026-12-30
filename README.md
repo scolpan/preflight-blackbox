@@ -58,9 +58,10 @@ python3 receipts.py show my-agent --described
 
 # 5. Anchor it to Bitcoin — one command, free, no wallet:
 python3 receipts.py anchor my-agent
-#   Everything about anchoring, explained in plain language:
-#   docs/ANCHORING.md
 ```
+
+**Everything about anchoring, explained in plain language:**
+[docs/ANCHORING.md](docs/ANCHORING.md)
 
 Run `bash demo.sh` for a full end-to-end demo (init → record → tamper → verify
 → anchor) in a temp directory.
@@ -96,11 +97,15 @@ The hook is fail-silent by design: a logger must never break the tools it logs.
 Note: the hook writes to `live/` next to `hook_receipt.py` — keep that
 directory out of version control; it is your session data.
 
-`hook_anchor.sh` is a matching **Stop hook** (install the same way, on the
-`Stop` event): it anchors the ledger to Bitcoin automatically whenever Claude
-stops — throttled to at most once per 6 hours, so calendar operators are never
-spammed, and a power outage can cost you no more than 6 hours of unwitnessed
-history.
+Two more hooks complete the automation (install the same way, on the named
+events):
+
+- `hook_anchor.sh` — **Stop**: anchors to Bitcoin automatically whenever Claude
+  stops, but only when there are new receipts since the last anchor, and at
+  most every 15 minutes. Calendar operators are never spammed; a power outage
+  costs at most minutes of unwitnessed history.
+- `hook_session_start.sh` — **SessionStart**: runs `verify` immediately, so
+  tampering is caught at the first moment of the next session, not hours later.
 
 ## The format (one minute version)
 
@@ -113,7 +118,8 @@ Each ledger line is one canonical JSON record:
 
 `prev` = SHA-256 of the previous record's canonical serialization. Optional
 ECDSA (P-256) `key`/`sig` fields make receipts attributable to a keypair.
-Full details, exact canonicalization, and the anchoring story: [SPEC.md](SPEC.md).
+Full details and exact canonicalization: [SPEC.md](SPEC.md). The anchoring
+story: [docs/ANCHORING.md](docs/ANCHORING.md).
 
 ## Why Bitcoin (and not a repo or a file)
 
@@ -136,11 +142,12 @@ witness; Bitcoin is.
 
 ## Roadmap
 
+- [x] Human-readable views (`show`, `show --described`) with rule-based fallback
+- [x] Bitcoin anchoring: `anchor` command + session-end automation (throttled)
 - [ ] ECDSA signing mode without extra dependencies
 - [ ] MCP server adapter (any MCP client can `record` explicitly)
 - [ ] Node.js reference implementation of the format
 - [ ] Gateway mode: sit in front of any agent's tool execution, log everything
-- [ ] Anchoring helpers (one command to publish the head hash)
 
 ## License
 
