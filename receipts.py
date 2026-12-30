@@ -599,10 +599,53 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_head = sub.add_parser("head", help="print the last receipt's hash (the anchor value)")
     p_head.add_argument("agent_id")
+    p_show = sub.add_parser("show", help="human-readable ledger view")
+    p_show.add_argument("agent_id")
+    p_show.add_argument("--described", action="store_true", help="include sidecar descriptions")
+    p_show.set_defaults(func=cmd_show)
     p_head.set_defaults(func=cmd_head)
 
     return parser
 
+
+
+def cmd_show(args):
+    """Human-readable ledger view: seq, time, action, target."""
+    import datetime as _dt
+    ledger = ledger_path_for(args.agent_id)
+    if not os.path.exists(ledger):
+        print("error: ledger %s does not exist" % ledger, file=sys.stderr)
+        return 1
+    rows = []
+    for line in open(ledger):
+        line = line.strip()
+        if not line:
+            continue
+        r = json.loads(line)
+        t = _dt.datetime.fromtimestamp(r["ts"], _dt.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        rows.append((r["seq"], t, r["action"], r["target"]))
+    if not rows:
+        print("(empty ledger)")
+        return 0
+    desc = {}
+    if args.described:
+        side = os.path.join(os.path.dirname(ledger), args.agent_id + ".described.jsonl")
+        if os.path.exists(side):
+            for line in open(side):
+                line = line.strip()
+                if line:
+                    d = json.loads(line)
+                    if d.get("desc"):
+                        desc[d["seq"]] = d["desc"]
+    print("%-4s  %-19s  %-14s  %s" % ("seq", "time (UTC)", "action", "target"))
+    print("-" * 96)
+    for seq, t, a, tgt in rows:
+        print("%-4s  %-19s  %-14s  %s" % (seq, t, a, tgt))
+        if seq in desc:
+            print("      %s" % desc[seq])
+    print("-" * 96)
+    print("records: %d" % len(rows))
+    return 0
 
 def main(argv=None) -> int:
     parser = build_parser()

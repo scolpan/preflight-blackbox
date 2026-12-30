@@ -53,7 +53,10 @@ python3 receipts.py record my-agent \
 # 3. Verify the chain. Tamper with anything and this fails at that record.
 python3 receipts.py verify my-agent
 
-# 4. Anchor it: the single hash that commits the whole history.
+# 4. Read it back, human-style (optional AI descriptions in a sidecar):
+python3 receipts.py show my-agent --described
+
+# 5. Anchor it: the single hash that commits the whole history.
 python3 receipts.py head my-agent
 ```
 
