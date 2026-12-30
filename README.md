@@ -94,6 +94,12 @@ The hook is fail-silent by design: a logger must never break the tools it logs.
 Note: the hook writes to `live/` next to `hook_receipt.py` — keep that
 directory out of version control; it is your session data.
 
+`hook_anchor.sh` is a matching **Stop hook** (install the same way, on the
+`Stop` event): it anchors the ledger to Bitcoin automatically whenever Claude
+stops — throttled to at most once per 6 hours, so calendar operators are never
+spammed, and a power outage can cost you no more than 6 hours of unwitnessed
+history.
+
 ## The format (one minute version)
 
 Each ledger line is one canonical JSON record:
