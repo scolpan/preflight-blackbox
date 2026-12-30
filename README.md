@@ -107,6 +107,15 @@ Each ledger line is one canonical JSON record:
 ECDSA (P-256) `key`/`sig` fields make receipts attributable to a keypair.
 Full details, exact canonicalization, and the anchoring story: [SPEC.md](SPEC.md).
 
+## Why Bitcoin (and not a repo or a file)
+
+A witness must be somewhere the anchorer can't silently rewrite. A git repo you
+control fails that test — history can be force-pushed. A local file fails it
+too. Bitcoin is the strongest witness ordinary people can reach: public,
+timestamped, and nobody — including you — can edit it after the fact. The local
+file still gets saved on every anchor as an offline fallback, but it is not the
+witness; Bitcoin is.
+
 ## Honesty notes
 
 - The hook logs **actions**, not reasoning — the thinking layer stays in the
