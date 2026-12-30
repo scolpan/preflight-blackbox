@@ -633,7 +633,7 @@ def cmd_anchor(args):
     chain). GitHub is deliberately NOT a backend — a repo is not a witness."""
     agent_id = args.agent_id
     head = _head_hash(agent_id)
-    out_dir = "anchors"
+    out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "anchors")
     os.makedirs(out_dir, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S", time.gmtime())
     f = os.path.join(out_dir, f"{agent_id}-{stamp}.txt")
