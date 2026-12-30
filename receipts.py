@@ -601,9 +601,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_head = sub.add_parser("head", help="print the last receipt's hash (the anchor value)")
     p_head.add_argument("agent_id")
-    p_anchor = sub.add_parser("anchor", help="anchor the current head hash (ots/file/chain)")
+    p_anchor = sub.add_parser("anchor", help="anchor the current head hash to Bitcoin (OpenTimestamps)")
     p_anchor.add_argument("agent_id")
-    p_anchor.add_argument("--to", choices=["ots", "file", "chain"], default="ots")
     p_anchor.set_defaults(func=cmd_anchor)
     p_show = sub.add_parser("show", help="human-readable ledger view")
     p_show.add_argument("agent_id")
@@ -641,30 +640,23 @@ def cmd_anchor(args):
     with open(f, "w") as fh:
         fh.write(head + "\n")
     rec = {"agent_id": agent_id, "head": head,
-           "ts": int(time.time()), "backend": args.to, "file": f}
+           "ts": int(time.time()), "backend": "ots", "file": f}
     with open(os.path.join(out_dir, "anchors.jsonl"), "a") as fh:
         fh.write(json.dumps(rec) + "\n")
-    if args.to == "ots":
-        ots = shutil.which("ots")
-        if not ots and os.path.exists(os.path.expanduser("~/.venvs/ots/bin/ots")):
-            ots = os.path.expanduser("~/.venvs/ots/bin/ots")
-        if not ots:
-            print(f"anchor saved: {f}")
-            print("ots client not found — install opentimestamps-client to stamp to Bitcoin")
-            return 1
-        r = subprocess.run([ots, "stamp", f], capture_output=True, text=True)
-        print(r.stdout.strip() or r.stderr.strip())
-        if os.path.exists(f + ".ots"):
-            print(f"Bitcoin timestamp submitted: {f}.ots")
-            print("run `ots upgrade <file>.ots` after a few hours to attach the Bitcoin proof")
-        else:
-            print(f"anchor saved: {f} (stamp submission failed; retry later)")
-    elif args.to == "chain":
-        print(f"anchor saved: {f}")
-        print(f"OP_RETURN payload (any chain, 32 bytes): {head}")
-        print("send a transaction with that as the OP_RETURN data to timestamp it on-chain")
+    ots = shutil.which("ots")
+    if not ots and os.path.exists(os.path.expanduser("~/.venvs/ots/bin/ots")):
+        ots = os.path.expanduser("~/.venvs/ots/bin/ots")
+    if not ots:
+        print(f"anchor saved locally: {f}")
+        print("install opentimestamps-client to submit to Bitcoin")
+        return 1
+    r = subprocess.run([ots, "stamp", f], capture_output=True, text=True)
+    print(r.stdout.strip() or r.stderr.strip())
+    if os.path.exists(f + ".ots"):
+        print(f"Bitcoin timestamp submitted: {f}.ots")
+        print("run `ots upgrade <file>.ots` after a few hours to attach the Bitcoin proof")
     else:
-        print(f"anchor saved: {f}")
+        print(f"anchor saved locally: {f} (submission failed; retry — the file is kept)")
     return 0
 
 
