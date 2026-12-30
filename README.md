@@ -60,8 +60,8 @@ python3 receipts.py show my-agent --described
 python3 receipts.py anchor my-agent
 ```
 
-**Everything about anchoring, explained in plain language:**
-[docs/ANCHORING.md](docs/ANCHORING.md)
+**Step 5 explained end to end** — what Bitcoin actually does, the timings,
+the commands, and the honest limits: [Anchoring guide](docs/ANCHORING.md)
 
 Run `bash demo.sh` for a full end-to-end demo (init → record → tamper → verify
 → anchor) in a temp directory.
@@ -118,8 +118,7 @@ Each ledger line is one canonical JSON record:
 
 `prev` = SHA-256 of the previous record's canonical serialization. Optional
 ECDSA (P-256) `key`/`sig` fields make receipts attributable to a keypair.
-Full details and exact canonicalization: [SPEC.md](SPEC.md). The anchoring
-story: [docs/ANCHORING.md](docs/ANCHORING.md).
+Full details and exact canonicalization: [SPEC.md](SPEC.md).
 
 ## Why Bitcoin (and not a repo or a file)
 
