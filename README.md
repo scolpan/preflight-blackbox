@@ -56,8 +56,10 @@ python3 receipts.py verify my-agent
 # 4. Read it back, human-style (optional AI descriptions in a sidecar):
 python3 receipts.py show my-agent --described
 
-# 5. Anchor it: the single hash that commits the whole history.
-python3 receipts.py head my-agent
+# 5. Anchor it to Bitcoin — one command, free, no wallet:
+python3 receipts.py anchor my-agent
+#   Everything about anchoring, explained in plain language:
+#   docs/ANCHORING.md
 ```
 
 Run `bash demo.sh` for a full end-to-end demo (init → record → tamper → verify
