@@ -1,10 +1,10 @@
-# Preflight Receipts — the flight recorder for AI agents
+# Preflight Blackbox — the flight recorder for AI agents
 
 **Facts, not verdicts: signed, chained, anchorable records of what an agent did.**
 
 Agents are about to run companies, spend money, and move assets. When something
 goes wrong, the question everyone asks is the same: *what did the agent actually
-do?* Preflight Receipts answers it with an append-only, hash-chained ledger —
+do?* Preflight Blackbox answers it with an append-only, hash-chained ledger —
 metadata public, payloads private, every record verifiable, the whole history
 anchorable in a single 64-character hash.
 

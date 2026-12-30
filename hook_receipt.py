@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 
-R = "/home/ubuntu/Projects/preflight-receipts"
+R = "/home/ubuntu/Projects/preflight-blackbox"
 LIVE = os.path.join(R, "live")
 RECEIPTS = os.path.join(R, "receipts.py")
 AGENT = "claude-code"
