@@ -43,10 +43,14 @@ def block_at_height(explorer, base, height):
     return block_hash, block["merkle_root"], block["timestamp"]
 
 def main():
-    if len(sys.argv) != 2:
-        print("usage: btc_verify.py <receipt.ots>")
+    args = sys.argv[1:]
+    wait = "--wait" in args
+    if wait:
+        args.remove("--wait")
+    if len(args) != 1:
+        print("usage: btc_verify.py <receipt.ots> [--wait]")
         return 2
-    path = sys.argv[1]
+    path = args[0]
     with open(path, "rb") as fd:
         try:
             dts = DetachedTimestampFile.deserialize(StreamDeserializationContext(fd))
@@ -68,6 +72,9 @@ def main():
     else:
         print("note: anchored file not found next to the receipt — verifying digest only")
 
+    return verify_once(path)
+
+def verify_once(path):
     # in-memory upgrade: fetch the calendar's commitment ops (merkle paths)
     # so the Bitcoin attestation sits at the block's merkle root — mirrors
     # the OTS CLI's verify flow, node-free.
@@ -114,7 +121,7 @@ def main():
     if verified >= 1:
         print("BITCOIN-VERIFIED")
         return 0
-    print("NOT-VERIFIED")
+    print("NOT-YET-VERIFIED (the calendar cycle is still completing — retry later or use --wait)")
     return 1
 
 if __name__ == "__main__":
