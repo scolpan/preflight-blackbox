@@ -143,6 +143,16 @@ ots verify  anchors/<agent>-<date>.txt.ots
 
 **Do I need Bitcoin?** No. No wallet, no coins, no fees.
 
+**Do I need to run a Bitcoin node (bitcoind)?** No. `anchor` and `ots upgrade`
+— the steps that create and complete your proof — need nothing but the free
+public calendars. Only the optional `ots verify` command prefers a local node,
+and only for its strictest trustless check. Without a node you can still verify
+the proof two ways: compare the receipt's block data against a public explorer
+(like the blockstream.info API), or point `verify` at any public Bitcoin RPC
+via a `bitcoin.conf`. In practice most people keep the receipt + upgrade as
+their proof and run verification only when challenged — by then, a node is
+easy or an explorer suffices.
+
 **What if the calendars all disappear one day?** Already-upgraded receipts
 remain fully verifiable against the Bitcoin chain itself. (Pending ones would
 be lost — another reason the hook stamps often.)
