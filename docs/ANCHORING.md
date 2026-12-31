@@ -143,7 +143,13 @@ ots verify  anchors/<agent>-<date>.txt.ots
 
 **Do I need Bitcoin?** No. No wallet, no coins, no fees.
 
-**Do I need to run a Bitcoin node (bitcoind)?** No. `anchor` and `ots upgrade`
+**Do I need to run a Bitcoin node (bitcoind)?** No — and you don't need to
+configure any RPC either. `btc_verify.py <receipt>.ots` does the trustless
+check for you, node-free: it fetches the block's merkle root from two
+independent public explorers (blockstream.info and mempool.space), confirms
+they agree, and verifies the receipt's cryptographic path against it — one
+command, printed VERIFIED or FAILED. (It uses the opentimestamps library for
+the one parsing step; `pip install opentimestamps-client` if missing.) `anchor` and `ots upgrade`
 — the steps that create and complete your proof — need nothing but the free
 public calendars. Only the optional `ots verify` command prefers a local node,
 and only for its strictest trustless check. Without a node you can still verify

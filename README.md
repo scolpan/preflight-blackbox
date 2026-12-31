@@ -60,6 +60,14 @@ python3 receipts.py show my-agent --described
 python3 receipts.py anchor my-agent
 ```
 
+**Verify a stamp without any Bitcoin node** (compliance tier — one command,
+independent explorers, cross-checked):
+```bash
+python3 btc_verify.py anchors/<agent>-<date>.txt.ots
+#   needs the opentimestamps lib only for this one command
+#   (pip install opentimestamps-client)
+```
+
 **Step 5 explained end to end** — what Bitcoin actually does, the timings,
 the commands, and the honest limits: [Anchoring guide](docs/ANCHORING.md)
 
