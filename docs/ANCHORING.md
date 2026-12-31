@@ -122,6 +122,20 @@ ots verify  anchors/<agent>-<date>.txt.ots
 
 ---
 
+## The one timing trap to know
+
+Upgrading a receipt too early — while the calendar transaction still waits for
+confirmations — can leave it half-complete: the client receives the transaction
+attestation but not the final merkle path, considers the timestamp done, and
+never re-polls. The symptom: `btc_verify.py` reports *"Digest does not match
+merkleroot"* even though the stamp is on-chain.
+
+The fix is timing, not code: **stamp, then wait for the full calendar cycle
+(3–6 hours) before your first `ots upgrade`.** One clean upgrade after the
+transaction is confirmed completes the receipt in a single round. If a receipt
+is already half-complete, the simplest path is a fresh stamp with patient
+timing — the half-complete one still proves submission, just not the full path.
+
 ## Honest limits (read this part)
 
 - **You're trusting the calendars** — they promise not to backdate your hash.
