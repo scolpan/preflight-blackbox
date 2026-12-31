@@ -51,6 +51,18 @@ def main():
         print("usage: btc_verify.py <receipt.ots> [--wait]")
         return 2
     path = args[0]
+    if wait:
+        import time as _t
+        for attempt in range(1, 73):  # up to 6 hours, every 5 minutes
+            rc = verify_once(path)
+            if rc == 0:
+                return 0
+            print(f"attempt {attempt}: waiting 5 minutes for the calendar cycle...")
+            _t.sleep(300)
+        return 1
+    return verify_once(path)
+
+def verify_once(path):
     with open(path, "rb") as fd:
         try:
             dts = DetachedTimestampFile.deserialize(StreamDeserializationContext(fd))
@@ -72,14 +84,11 @@ def main():
     else:
         print("note: anchored file not found next to the receipt — verifying digest only")
 
-    return verify_once(path)
-
-def verify_once(path):
     # in-memory upgrade: fetch the calendar's commitment ops (merkle paths)
     # so the Bitcoin attestation sits at the block's merkle root — mirrors
     # the OTS CLI's verify flow, node-free.
     try:
-        ua = SimpleNamespace(cache={}, calendar_urls=[], timeout=5, whitelist=None)
+        ua = SimpleNamespace(cache={}, calendar_urls=[], timeout=5, whitelist=set())
         upgrade_timestamp(dts.timestamp, ua)
     except Exception as e:
         print(f"note: in-memory upgrade failed ({e}) — trying what is on disk")
