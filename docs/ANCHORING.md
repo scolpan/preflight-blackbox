@@ -170,9 +170,9 @@ or run the same cycle yourself with the commands in this page.
 - **The local file is not the witness** — it's your copy of the history.
   Bitcoin is the witness. That's also why a git repo or a local backup is
   *not* an anchor: things you control can be edited by you.
-- **Verification is forever** — the `.ots` receipt works offline, years from
-  now, against the Bitcoin chain. Keep the receipts somewhere safe; they
-  are the proof.
+- **Verification is forever** — the `.ots` receipt is valid years from now:
+  the proof lives in Bitcoin's public history, which nobody can delete. Keep
+  the receipts somewhere safe; they are the proof.
 
 ---
 
@@ -190,9 +190,10 @@ library for the one parsing step — `pip install opentimestamps-client`.)
 Nothing in the whole pipeline ever needs a local node, a wallet, or an
 account.
 
-**What if the calendars all disappear one day?** Already-upgraded receipts
-remain fully verifiable against the Bitcoin chain itself. (Pending ones would
-be lost — another reason the hook stamps often.)
+**What if the calendars all disappear one day?** Receipts whose cycle
+completed stay verifiable against Bitcoin itself — the proof is the calendar's
+transaction sitting in its block, and that stays on-chain forever. (Stamps
+still in the pipeline would be lost — another reason the hook stamps often.)
 
 **Why not anchor to a normal database or a git repo?** Because those live on
 machines people control. A witness must be somewhere nobody can silently edit.
