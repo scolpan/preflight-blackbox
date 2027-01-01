@@ -137,6 +137,34 @@ timestamped, and nobody — including you — can edit it after the fact. The lo
 file still gets saved on every anchor as an offline fallback, but it is not the
 witness; Bitcoin is.
 
+## The full lifecycle, step by step
+
+1. **You work with your agent as normal.** Nothing changes day to day.
+2. **Every tool action becomes a receipt line** in the ledger: what was
+   called, when, and hashes of the inputs and outputs (never the content).
+3. **Each line hashes the one before it** — the chain. Change any line and
+   every later hash breaks; `verify` points at the exact record.
+4. **When the session stops, the anchor hook stamps the head** — one
+   64-character hash that commits the *entire* history — and sends it to
+   several public OpenTimestamps calendar servers. (At most every 15 minutes,
+   and only when there are new receipts.)
+5. **Each calendar batches thousands of stamps** from people all over the
+   world into one Merkle tree, and puts only the tree's root into **one
+   Bitcoin transaction**.
+6. **Within a few hours the transaction is mined** in a real Bitcoin block.
+   Your stamp is now physically on the strongest chain there is.
+7. **Anyone can verify, node-free** — `btc_verify.py <receipt>.ots`: it
+   confirms the calendar's transaction in a Bitcoin block via two independent
+   public explorers and checks that its OP_RETURN commits a digest from your
+   receipt's own chain. No bitcoind, no RPC, no account — one command prints
+   `BITCOIN-VERIFIED`.
+8. **The result:** proof that your ledger existed, exactly as it is, *before*
+   that block's timestamp. Unforgeable — faking it would mean rewriting
+   Bitcoin's history, which nobody can do.
+
+The long version with timings, a real verified example from our own live
+ledger, and the honest limits: [Anchoring guide](docs/ANCHORING.md)
+
 ## Honesty notes
 
 - The hook logs **actions**, not reasoning — the thinking layer stays in the
@@ -151,6 +179,7 @@ witness; Bitcoin is.
 
 - [x] Human-readable views (`show`, `show --described`) with rule-based fallback
 - [x] Bitcoin anchoring: `anchor` command + session-end automation (throttled)
+- [x] Node-free Bitcoin verification (`btc_verify.py`, two-explorer cross-check)
 - [ ] ECDSA signing mode without extra dependencies
 - [ ] MCP server adapter (any MCP client can `record` explicitly)
 - [ ] Node.js reference implementation of the format

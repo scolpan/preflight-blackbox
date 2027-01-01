@@ -37,10 +37,10 @@ Matching = the history is exactly what it was. Not matching = someone tampered.
    world, combine them into a **Merkle tree**, and put only the tree's *root*
    into **one Bitcoin transaction**.
 3. You receive a small file — the **`.ots` receipt** — containing the path from
-   your hash up to that root.
+   your hash up to that root, plus the calendar's raw transaction.
 4. Once the transaction is confirmed in a block, the receipt becomes a
-   **self-contained proof**: anyone, anywhere, can check that your hash really
-   sits inside a specific Bitcoin block at a specific time.
+   **self-contained proof**: anyone, anywhere, can confirm that transaction in
+   a real Bitcoin block and check that it commits your hash.
 
 The unforgeable ingredient is Bitcoin's **proof-of-work**: faking the
 timestamp would mean re-mining Bitcoin's history, which nobody can do.
@@ -78,28 +78,31 @@ records are safe on disk, just not yet stamped.
 
 ---
 
-## The lifecycle of one stamp (with timings)
+## The full lifecycle, step by step
 
-```
-t=0        you (or the hook) run:  anchor
-           → head hash saved to anchors/<agent>-<date>.txt
-           → submitted to public calendars
-           → receipt saved as anchors/<agent>-<date>.txt.ots
-
-t=0–3h     the calendars wait to batch thousands of hashes,
-           then put the tree root into a Bitcoin transaction
-
-t=3–4h     the transaction is mined → "Timestamped by transaction <hash>"
-           (this is the point where your stamp is physically on-chain)
-
-t=4–5h     6 confirmations accumulate → the stamp is final
-
-then:      ots upgrade <file>.ots    ← attaches the block proof to the receipt
-           ots verify  <file>.ots    ← full Bitcoin-backed verification
-```
-
-Until the final step, `ots verify` honestly says **pending**. That's not a
-failure — it's the proof pipeline doing its job in real time.
+1. **You work with your agent as normal.** Nothing changes day to day.
+2. **Every tool action becomes a receipt line** in the ledger: what was
+   called, when, and the hashes of its inputs and outputs (never the content).
+3. **Each line hashes the one before it** — the chain. Change any line and
+   every later hash breaks; `verify` points at the exact record.
+4. **When the session stops, the anchor hook stamps the head** — one
+   64-character hash that commits the *entire* history — and sends it to
+   several public OpenTimestamps calendar servers. (At most every 15 minutes,
+   and only when there are new receipts.)
+5. **Each calendar batches thousands of stamps** from people all over the
+   world into one Merkle tree, and puts only the tree's root into **one
+   Bitcoin transaction**.
+6. **Within a few hours the transaction is mined** in a real Bitcoin block.
+   Your stamp is now physically on the strongest chain there is. (Observed:
+   5–11 hours for the three default calendars on a typical day.)
+7. **Anyone can verify, node-free** — `btc_verify.py <receipt>.ots`: it walks
+   the receipt's hash path, confirms the calendar's transaction in a Bitcoin
+   block via **two independent public explorers**, and checks that the
+   transaction's OP_RETURN commits a digest from your receipt's own chain.
+   No bitcoind, no RPC, no account — one command prints `BITCOIN-VERIFIED`.
+8. **The result:** proof that your ledger existed, exactly as it is, *before*
+   that block's timestamp. Unforgeable — faking it would mean rewriting
+   Bitcoin's history, which nobody can do.
 
 ---
 
@@ -112,9 +115,9 @@ python3 receipts.py anchor my-agent
 # Check the status of a stamp
 ots info anchors/<agent>-<date>.txt.ots
 
-# After ~4-5 hours, attach the Bitcoin proof and verify
-ots upgrade anchors/<agent>-<date>.txt.ots
-ots verify  anchors/<agent>-<date>.txt.ots
+# Verify against Bitcoin, node-free, once the calendar cycle completes
+# (a few hours after stamping; add --wait to retry every 5 min for 6 hours)
+python3 btc_verify.py anchors/<agent>-<date>.txt.ots
 
 # The receipt is now self-contained proof — keep the .ots file forever,
 # and the original .txt it anchors.
@@ -125,10 +128,36 @@ ots verify  anchors/<agent>-<date>.txt.ots
 ## The tool handles the timing for you
 
 The calendar cycle takes a few hours (stamp → aggregation → Bitcoin
-transaction → confirmations → full proof). `btc_verify.py <receipt>.ots
---wait` checks, upgrades, and retries every 5 minutes until the proof
-completes — up to 6 hours — then prints `BITCOIN-VERIFIED`. You never need to
-know the calendar's schedule; run it with `--wait` and walk away.
+transaction → mined block). `btc_verify.py <receipt>.ots --wait` checks every
+5 minutes and prints `BITCOIN-VERIFIED` as soon as the proof is on-chain —
+up to 6 hours — then exits. You never need to know the calendar's schedule;
+run it with `--wait` and walk away.
+
+---
+
+## A real example (our own live ledger)
+
+The repository's own agent ledger is anchored this way in production. Here is
+one stamp, end to end, with the real numbers:
+
+| Step | What | Real value |
+|---|---|---|
+| Stamp | `anchors/lifecycle-20261231-112525.txt` stamped | 2026-12-31 11:25 UTC |
+| Calendar 1 | tx `d5553ae6…` in block **982484** | 2026-12-31 16:38:04 UTC — OP_RETURN commits `a8bbbf3b…` |
+| Calendar 2 | tx `87b4f0f9…` in block **982512** | 2026-12-31 20:53:34 UTC — OP_RETURN commits `de61150b…` |
+| Calendar 3 | tx `5b26b1d8…` in block **982525** | 2026-12-31 22:39:46 UTC — OP_RETURN commits `ea04893d…` |
+| Verdict | `btc_verify.py` — two independent explorers agree on all three | **BITCOIN-VERIFIED** — attested before 2026-12-31 16:38:04 UTC |
+
+That's the full cycle: stamped at 11:25, on-chain at 16:38, verifiable any
+time after. (As of this writing, 25 of the ledger's 32 stamps have completed
+the cycle and all 25 verify; the rest were stamped within the last hour and
+are still in the pipeline — exactly as designed.)
+
+The receipts themselves are session data and stay local, but everything above
+is public Bitcoin history: look up any of the transactions on blockstream.info,
+or run the same cycle yourself with the commands in this page.
+
+---
 
 ## Honest limits (read this part)
 
@@ -151,21 +180,15 @@ know the calendar's schedule; run it with `--wait` and walk away.
 
 **Do I need Bitcoin?** No. No wallet, no coins, no fees.
 
-**Do I need to run a Bitcoin node (bitcoind)?** No — and you don't need to
-configure any RPC either. `btc_verify.py <receipt>.ots` does the trustless
-check for you, node-free: it fetches the block's merkle root from two
-independent public explorers (blockstream.info and mempool.space), confirms
-they agree, and verifies the receipt's cryptographic path against it — one
-command, printed VERIFIED or FAILED. (It uses the opentimestamps library for
-the one parsing step; `pip install opentimestamps-client` if missing.) `anchor` and `ots upgrade`
-— the steps that create and complete your proof — need nothing but the free
-public calendars. Only the optional `ots verify` command prefers a local node,
-and only for its strictest trustless check. Without a node you can still verify
-the proof two ways: compare the receipt's block data against a public explorer
-(like the blockstream.info API), or point `verify` at any public Bitcoin RPC
-via a `bitcoin.conf`. In practice most people keep the receipt + upgrade as
-their proof and run verification only when challenged — by then, a node is
-easy or an explorer suffices.
+**Do I need to run a Bitcoin node (bitcoind)?** No — and no RPC either.
+`btc_verify.py <receipt>.ots` is the node-free check: it confirms the
+calendar's transaction is in a real Bitcoin block via two independent public
+explorers (blockstream.info and mempool.space) that must agree, and checks
+that the transaction's OP_RETURN commits a digest from your receipt's own
+hash chain. One command prints `BITCOIN-VERIFIED`. (It uses the opentimestamps
+library for the one parsing step — `pip install opentimestamps-client`.)
+Nothing in the whole pipeline ever needs a local node, a wallet, or an
+account.
 
 **What if the calendars all disappear one day?** Already-upgraded receipts
 remain fully verifiable against the Bitcoin chain itself. (Pending ones would
